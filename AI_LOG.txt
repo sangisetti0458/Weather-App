@@ -1,0 +1,14 @@
+1. Prompt:
+"Write Node.js code to fetch multiple API calls in parallel using Promise.all."
+
+Used to implement concurrent API requests.
+
+2. Prompt:
+"How to handle API errors in async/await without breaking execution?"
+
+Used to implement try-catch and return null for failed cities.
+
+3. Prompt:
+"Generate a personalized apology message for delayed delivery due to weather."
+
+Used to create dynamic customer messages.

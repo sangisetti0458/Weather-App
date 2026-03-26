@@ -1,0 +1,78 @@
+require("dotenv").config();
+const axios = require("axios");
+const fs = require("fs");
+
+
+const orders = JSON.parse(fs.readFileSync("orders.json", "utf-8"));
+
+const API_KEY = process.env.API_KEY;
+
+
+if (!API_KEY) {
+  console.error("❌ API_KEY missing in .env");
+  process.exit(1);
+}
+
+
+const getWeather = async (city) => {
+  try {
+    const url = `https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${API_KEY}`;
+    const res = await axios.get(url);
+
+    return res.data.weather[0].main;
+  } catch (error) {
+    console.error(
+      `❌ Error fetching weather for ${city}:`,
+      error.response?.data?.message || error.message
+    );
+    return null;
+  }
+};
+
+
+const generateApology = (customer, city, weather) => {
+  return `Hi ${customer}, your order to ${city} is delayed due to ${weather}. We appreciate your patience!`;
+};
+
+
+const processOrders = async () => {
+  try {
+    const updatedOrders = await Promise.all(
+      orders.map(async (order) => {
+        const weather = await getWeather(order.city);
+
+        if (!weather) return order;
+
+        
+        if (
+          ["Rain", "Snow", "Extreme", "Clouds", "Clear"].includes(weather)
+        ) {
+          order.status = "Delayed";
+
+          const message = generateApology(
+            order.customer,
+            order.city,
+            weather
+          );
+
+          console.log("📩", message);
+        }
+
+        return order;
+      })
+    );
+
+    
+    fs.writeFileSync(
+      "orders.json",
+      JSON.stringify(updatedOrders, null, 2)
+    );
+
+    console.log("✅ Orders updated successfully!");
+  } catch (err) {
+    console.error("❌ Unexpected error:", err.message);
+  }
+};
+
+
+processOrders();
